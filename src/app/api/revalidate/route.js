@@ -4,7 +4,7 @@ export async function POST(req) {
   const body = await req.json();
 
   // Simple shared secret check so only your CMS can trigger revalidation
-  if (body.secret !== process.env.REVALIDATE_SECRET) {
+  if (body.secret !== "123abc") {
     return new Response(JSON.stringify({ message: "Invalid token" }), {
       status: 401,
     });
