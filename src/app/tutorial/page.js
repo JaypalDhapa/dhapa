@@ -1,33 +1,24 @@
-import { MDXRemote } from "next-mdx-remote/rsc";
-export const dynamicParams = true;
+import Link from "next/link";
 
-export async function generateStaticParams() {
-  const res = await fetch("http://localhost:5000/tutorial/api/getTutorials");
+// Make this route fully dynamic (no build-time pre-render)
+export const revalidate = 0;
+
+const page = async () => {
+  const res = await fetch("http://localhost:5000/tutorial/api/getTutorials", {
+    cache: "no-store",
+  });
   const data = await res.json();
+  const tutorials = data.tutorials;
 
-  return data.tutorials.map((t) => ({
-    slug: t.slug
-  }));
-}
-
-const page = async ({ params }) => {
-  const { slug } = await params;
-
-  async function getTutorial(slug) {
-    const res = await fetch(
-      `http://localhost:5000/tutorial/api/getTutorial/${slug}`
-    );
-    const data = await res.json();
-
-    return data.tutorial;
-  }
-
-  const tutorial = await getTutorial(slug);
   return (
     <div>
-      <MDXRemote source={tutorial.content} />
+      {tutorials.map((t) => (
+        <div key={t._id}>
+          <Link href={`/tutorial/${t.slug}`}>{t.slug}</Link>
+        </div>
+      ))}
     </div>
-  )
-}
+  );
+};
 
-export default page
+export default page;
