@@ -1,4 +1,4 @@
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 
 export async function POST(req) {
   const body = await req.json();
@@ -10,30 +10,21 @@ export async function POST(req) {
     });
   }
 
-  // Build paths to revalidate:
-  // - Always revalidate list when anything changes
-  // - Revalidate only the specific page(s) that were created/edited/deleted
-  const paths = new Set(["/tutorial"]);
-  const tags = new Set(["tutorials"]);
+  const paths = Array.isArray(body.paths) ? body.paths : [];
 
-  if (body.slug) {
-    // Single tutorial changed: revalidate list + that page only
-    paths.add(`/tutorial/${body.slug}`);
-    tags.add(`tutorial-${body.slug}`);
-  }
-  if (Array.isArray(body.paths) && body.paths.length) {
-    body.paths.forEach((p) => paths.add(p.startsWith("/") ? p : `/tutorial/${p}`));
+  if (!paths.length) {
+    return new Response(JSON.stringify({ message: "No paths provided" }), {
+      status: 400,
+    });
   }
 
-  for (const tag of tags) {
-    revalidateTag(tag);
-  }
   for (const path of paths) {
+    // e.g. "/tutorial" or "/tutorial/some-slug"
     revalidatePath(path);
   }
 
   return Response.json({
     revalidated: true,
-    paths: [...paths],
+    paths,
   });
 }
