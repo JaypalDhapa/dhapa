@@ -1,4 +1,5 @@
 import { MDXRemote } from "next-mdx-remote/rsc";
+import { notFound } from "next/navigation";
 
 export const dynamicParams = true;
 export const dynamic = "force-static";
@@ -14,7 +15,10 @@ const page = async ({ params }) => {
 
   async function getTutorial(slug) {
     const res = await fetch(
-      `http://localhost:5000/tutorial/api/getTutorial/${slug}`
+      `http://localhost:5000/tutorial/api/getTutorial/${slug}`,
+      {
+        next: { tags: ["tutorials", `tutorial-${slug}`] },
+      }
     );
     const data = await res.json();
 
@@ -22,11 +26,16 @@ const page = async ({ params }) => {
   }
 
   const tutorial = await getTutorial(slug);
+
+  if (!tutorial || tutorial.content == null) {
+    notFound();
+  }
+
   return (
     <div>
       <MDXRemote source={tutorial.content} />
     </div>
-  )
-}
+  );
+};
 
-export default page
+export default page;
