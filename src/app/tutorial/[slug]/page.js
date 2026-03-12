@@ -1,13 +1,12 @@
 import { MDXRemote } from "next-mdx-remote/rsc";
+
 export const dynamicParams = true;
+export const dynamic = "force-static";
 
+// Return empty so we don't pre-build 100k+ pages at build time.
+// Pages are generated on first request and revalidated on-demand via /api/revalidate.
 export async function generateStaticParams() {
-  const res = await fetch("http://localhost:5000/tutorial/api/getTutorials");
-  const data = await res.json();
-
-  return data.tutorials.map((t) => ({
-    slug: t.slug
-  }));
+  return [];
 }
 
 const page = async ({ params }) => {

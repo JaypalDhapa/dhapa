@@ -10,21 +10,25 @@ export async function POST(req) {
     });
   }
 
-  const paths = Array.isArray(body.paths) ? body.paths : [];
+  // Build paths to revalidate:
+  // - Always revalidate list when anything changes
+  // - Revalidate only the specific page(s) that were created/edited/deleted
+  const paths = new Set(["/tutorial"]);
 
-  if (!paths.length) {
-    return new Response(JSON.stringify({ message: "No paths provided" }), {
-      status: 400,
-    });
+  if (body.slug) {
+    // Single tutorial changed: revalidate list + that page only
+    paths.add(`/tutorial/${body.slug}`);
+  }
+  if (Array.isArray(body.paths) && body.paths.length) {
+    body.paths.forEach((p) => paths.add(p.startsWith("/") ? p : `/tutorial/${p}`));
   }
 
   for (const path of paths) {
-    // e.g. "/tutorial" or "/tutorial/some-slug"
     revalidatePath(path);
   }
 
   return Response.json({
     revalidated: true,
-    paths,
+    paths: [...paths],
   });
 }
